@@ -56,8 +56,37 @@ python python/evaluate.py --trace correlated --bits 8 --count 10000 --warmup 100
 Trace choices: loop, correlated, random. Evaluation reports measured branch count, misses and accuracy after warmup. C++ demo and Python demo use the same deterministic loop. Python metrics module additionally estimates MPKI and IPC when instruction count and penalty are supplied.
 
 ## Design tradeoffs
-See [architecture](docs/design.md) and [storage budgets](docs/storage.md). History width is 1–20 bits and also controls table capacity. PC indexing assumes four-byte alignment. Aliasing is intentional. Each prediction resolves before the next; there is no speculative recovery, BTB, RAS, RTL, or cycle-accurate frontend yet. Synthetic trace accuracy is not real CPU performance. CI is configured but execution has not been independently verified.
+See [architecture](docs/design.md) and [storage budgets](docs/storage.md). History width is 1–20 bits and also controls table capacity. PC indexing assumes four-byte alignment. Aliasing is intentional. Each prediction resolves before the next; the baseline direction model does not use speculative recovery. Separate advanced modules are described below; there is no cycle-accurate frontend. Synthetic trace accuracy is not real CPU performance. CI is configured but execution has not been independently verified.
 
 ## References
 - Yeh and Patt, Alternative implementations of two-level adaptive branch prediction (1992), https://doi.org/10.1145/146628.139709
 - McFarling, Combining Branch Predictors (1993), https://www.csd.uoc.gr/~hy425/2018f/lectures/reading/mcfarling.pdf
+
+## Advanced extensions
+
+| Component | Python | C++ | RTL |
+|---|---|---|---|
+| BTB and RAS | yes | yes | no |
+| Speculative history | yes | yes | no |
+| Perceptron and loop | yes | yes | no |
+| Tagged geometric history | yes | no | no |
+| Integrated speculative Gshare frontend | yes | no | no |
+| Bimodal, local, Gshare, tournament | yes | yes | yes |
+
+```mermaid
+flowchart LR
+ PC --> Gshare --> Queue --> Resolve
+ PC --> BTB --> Queue
+ Queue --> SpecHistory --> Gshare
+ Resolve --> Recovery --> SpecHistory
+ Resolve --> Train --> Gshare
+```
+
+Run advanced checks:
+```sh
+python python/test_frontend.py
+c++ -std=c++17 cpp/frontend_test.cpp -o /tmp/frontend_test && /tmp/frontend_test
+iverilog -g2012 -s tb_bimodal -o /tmp/tb rtl/bimodal.sv rtl/tb_bimodal.sv && vvp /tmp/tb
+```
+
+See [frontend architecture](docs/frontend.md) and [RTL interface](docs/rtl.md). Advanced components are not all integrated into the baseline evaluation CLI. RTL synthesis, test execution and hardware timing are not verified.
