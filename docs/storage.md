@@ -1,0 +1,2 @@
+# Logical storage
+For history width h and N=2^h, bimodal needs 2N bits, local needs Nh+2N bits, global/gshare needs h+2N bits, and tournament needs Nh+h+6N bits. These are logical standalone direction predictor costs, not measured software memory or synthesized area. The unified software class allocates all tables even for baseline modes. Tags, ports, target structures and checkpoint metadata are excluded.
