@@ -1,0 +1,11 @@
+name: Build and test
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build && cmake --build build
+      - run: c++ -std=c++17 -Wall -Wextra -pedantic cpp/test.cpp -o /tmp/predictor_test && /tmp/predictor_test
+      - run: python3 python/test_predictor.py
+      - run: diff <(./build/predictor) <(python3 python/demo.py)
