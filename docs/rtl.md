@@ -1,0 +1,2 @@
+# RTL
+Four single-lookup direction predictors are provided. Updates use saved prediction-time indices and actual outcomes. The design assumes ordered updates, four-byte PC alignment and BITS in 1..20 (small widths recommended for synthesis). No speculative history in RTL. Reset loops may infer registers instead of SRAM. Example: iverilog -g2012 -s tb_bimodal -o /tmp/tb rtl/bimodal.sv rtl/tb_bimodal.sv && vvp /tmp/tb. Synthesis and timing are not verified.
