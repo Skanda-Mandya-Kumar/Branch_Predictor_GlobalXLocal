@@ -2,6 +2,18 @@
 
 A trace-driven educational CPU frontend simulator comparing five dynamic branch direction predictors in C++17 and Python.
 
+## Motivation
+
+What fascinates me about modern processors is how they make decisions before they know the answer. I wanted to find out whether a branch's own history is enough, or whether other branches offer useful clues.
+
+## Problem Statement
+
+Waiting for branch resolution wastes fetch bandwidth; incorrect predictions waste speculative work. Finite history tables also introduce aliasing.
+
+## Project Objectives
+
+Start with two-bit counters, compare local and global histories, and explore adaptive selection and recovery.
+
 ## Architecture
 ```mermaid
 flowchart LR
